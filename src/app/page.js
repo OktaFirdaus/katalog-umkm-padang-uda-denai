@@ -23,7 +23,7 @@ function formatRupiah(value) {
   return "Rp" + Number(value).toLocaleString("id-ID");
 }
 
-const EMPTY_FORM = { name: "", category: "Paket Nasi", price: "", description: "" };
+const EMPTY_FORM = { name: "", category: "Paket Nasi", price: "", description: "", image_url: "" };
 
 export default function Home() {
   const [products, setProducts] = useState([]);
@@ -69,7 +69,7 @@ export default function Home() {
     return products.filter(
       (p) =>
         (category === "Semua" || p.category === category) &&
-        (`${p.name} ${p.description}`.toLowerCase().includes(q))
+        `${p.name} ${p.description}`.toLowerCase().includes(q)
     );
   }, [products, category, search]);
 
@@ -103,7 +103,6 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-[#F3F4F5] p-3 sm:p-6">
       <div className="mx-auto flex min-h-[calc(100vh-3rem)] max-w-7xl overflow-hidden rounded-3xl bg-white shadow-xl shadow-black/5 ring-1 ring-[#DBE0E1]">
-        {/* Sidebar ikon (desktop) */}
         <aside className="hidden w-20 flex-col items-center gap-6 border-r border-[#DBE0E1] py-6 md:flex">
           <div
             className="flex h-11 w-11 items-center justify-center rounded-2xl text-lg font-extrabold text-white"
@@ -118,7 +117,6 @@ export default function Home() {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Top bar */}
           <header className="flex flex-col gap-4 border-b border-[#DBE0E1] px-5 py-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h1 className="text-2xl font-extrabold text-[#100C08]">
@@ -155,7 +153,6 @@ export default function Home() {
           </header>
 
           <main className="flex-1 space-y-6 px-5 py-6 sm:px-8">
-            {/* Kartu kategori */}
             <section id="katalog">
               <h2 className="mb-3 text-sm font-bold text-[#100C08]">Pilih Kategori</h2>
               <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
@@ -182,7 +179,6 @@ export default function Home() {
             </section>
 
             <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-              {/* Grid katalog */}
               <section>
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="text-sm font-bold text-[#100C08]">Daftar Menu</h2>
@@ -208,23 +204,33 @@ export default function Home() {
                   {visibleProducts.map((p) => (
                     <article
                       key={p.id}
-                      className="flex flex-col rounded-2xl border border-[#DBE0E1] bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-md"
+                      className="flex flex-col overflow-hidden rounded-2xl border border-[#DBE0E1] bg-white transition hover:-translate-y-0.5 hover:shadow-md"
                     >
-                      <div className="mb-4 flex h-20 items-center justify-center rounded-xl bg-[#FFF4EB] text-4xl">
-                        {CATEGORY_ICON[p.category] || "🍽️"}
+                      {p.image_url ? (
+                        <img
+                          src={p.image_url}
+                          alt={p.name}
+                          loading="lazy"
+                          className="h-44 w-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-44 items-center justify-center bg-[#FFF4EB] text-5xl">
+                          {CATEGORY_ICON[p.category] || "🍽️"}
+                        </div>
+                      )}
+                      <div className="flex flex-1 flex-col p-5">
+                        <span className="mb-2 w-fit rounded-full bg-[#FFF4EB] px-2.5 py-0.5 text-[11px] font-semibold text-[#95122C]">
+                          {p.category}
+                        </span>
+                        <h3 className="font-bold text-[#100C08]">{p.name}</h3>
+                        <p className="mt-1 text-lg font-extrabold text-[#CA3F16]">{formatRupiah(p.price)}</p>
+                        <p className="mt-2 text-sm leading-relaxed text-[#6B7275]">{p.description}</p>
                       </div>
-                      <span className="mb-2 w-fit rounded-full bg-[#FFF4EB] px-2.5 py-0.5 text-[11px] font-semibold text-[#95122C]">
-                        {p.category}
-                      </span>
-                      <h3 className="font-bold text-[#100C08]">{p.name}</h3>
-                      <p className="mt-1 text-lg font-extrabold text-[#CA3F16]">{formatRupiah(p.price)}</p>
-                      <p className="mt-2 text-sm leading-relaxed text-[#6B7275]">{p.description}</p>
                     </article>
                   ))}
                 </div>
               </section>
 
-              {/* Panel form tambah produk */}
               <aside id="form" className="h-fit rounded-2xl border border-[#DBE0E1] bg-white p-5 lg:sticky lg:top-6">
                 <h2 className="text-base font-bold text-[#100C08]">Tambah Produk</h2>
                 <p className="mb-4 text-xs text-[#6B7275]">Data disimpan ke database Neon Postgres.</p>
@@ -290,6 +296,19 @@ export default function Home() {
                     />
                   </div>
 
+                  <div>
+                    <label htmlFor="image_url" className="mb-1 block text-xs font-semibold text-[#100C08]">URL foto (opsional)</label>
+                    <input
+                      id="image_url"
+                      name="image_url"
+                      type="url"
+                      value={form.image_url}
+                      onChange={handleChange}
+                      placeholder="https://images.unsplash.com/..."
+                      className="w-full rounded-xl border border-[#DBE0E1] px-3 py-2.5 text-sm outline-none focus:border-[#CA3F16]"
+                    />
+                  </div>
+
                   <button
                     type="submit"
                     disabled={submitting}
@@ -311,7 +330,6 @@ export default function Home() {
             </div>
           </main>
 
-          {/* Footer wajib */}
           <footer className="flex flex-col gap-1 border-t border-[#DBE0E1] px-5 py-4 text-xs font-medium text-[#100C08] sm:flex-row sm:justify-between sm:px-8">
             <span>Dibuat oleh Okta Firdaus, NIM 241011701428</span>
             <span className="text-[#6B7275]">Tugas Cloud Computing, di-deploy di Vercel</span>

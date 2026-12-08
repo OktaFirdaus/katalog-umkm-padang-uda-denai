@@ -7,7 +7,7 @@ const CATEGORIES = ["Paket Nasi", "Lauk Satuan", "Add-ons", "Minuman"];
 export async function GET() {
   try {
     await ensureTable();
-    const products = await sql`SELECT id, name, category, price, description, created_at
+    const products = await sql`SELECT id, name, category, price, description, image_url, created_at
       FROM products ORDER BY id DESC`;
     return Response.json(products);
   } catch (err) {
@@ -26,6 +26,7 @@ export async function POST(request) {
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const category = typeof body.category === "string" ? body.category.trim() : "";
   const description = typeof body.description === "string" ? body.description.trim() : "";
+  const imageUrl = typeof body.image_url === "string" ? body.image_url.trim() : "";
   const price = Number(body.price);
 
   if (!name || name.length > 120) {
@@ -40,12 +41,15 @@ export async function POST(request) {
   if (!description) {
     return Response.json({ error: "Deskripsi wajib diisi" }, { status: 400 });
   }
+  if (imageUrl && !/^https?:\/\//i.test(imageUrl)) {
+    return Response.json({ error: "URL foto harus diawali http:// atau https://" }, { status: 400 });
+  }
 
   try {
     await ensureTable();
-    const rows = await sql`INSERT INTO products (name, category, price, description)
-      VALUES (${name}, ${category}, ${price}, ${description})
-      RETURNING id, name, category, price, description, created_at`;
+    const rows = await sql`INSERT INTO products (name, category, price, description, image_url)
+      VALUES (${name}, ${category}, ${price}, ${description}, ${imageUrl || null})
+      RETURNING id, name, category, price, description, image_url, created_at`;
     return Response.json(rows[0], { status: 201 });
   } catch (err) {
     return Response.json({ error: "Gagal menyimpan produk ke database" }, { status: 500 });

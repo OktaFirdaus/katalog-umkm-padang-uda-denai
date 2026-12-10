@@ -100,6 +100,21 @@ export default function Home() {
     }
   }
 
+  async function handleDelete(product) {
+    const yakin = window.confirm(`Hapus "${product.name}" dari katalog?`);
+    if (!yakin) return;
+
+    try {
+      const res = await fetch(`/api/products/${product.id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Gagal menghapus produk");
+      setProducts((prev) => prev.filter((p) => p.id !== product.id));
+      setNotice({ type: "success", text: `"${product.name}" berhasil dihapus.` });
+    } catch (err) {
+      setNotice({ type: "error", text: err.message });
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[#F3F4F5] p-3 sm:p-6">
       <div className="mx-auto flex min-h-[calc(100vh-3rem)] max-w-7xl overflow-hidden rounded-3xl bg-white shadow-xl shadow-black/5 ring-1 ring-[#DBE0E1]">
@@ -225,6 +240,13 @@ export default function Home() {
                         <h3 className="font-bold text-[#100C08]">{p.name}</h3>
                         <p className="mt-1 text-lg font-extrabold text-[#CA3F16]">{formatRupiah(p.price)}</p>
                         <p className="mt-2 text-sm leading-relaxed text-[#6B7275]">{p.description}</p>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(p)}
+                          className="mt-4 w-fit rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+                        >
+                          Hapus
+                        </button>
                       </div>
                     </article>
                   ))}
